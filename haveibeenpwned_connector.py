@@ -42,7 +42,7 @@ class HaveIBeenPwnedConnector(BaseConnector):
 
     def _make_rest_call(self, endpoint, params=None, truncate=False):
         full_url = HAVEIBEENPWNED_API_BASE_URL + endpoint
-        headers = {"hibp-api-key": self._api_key}
+        headers = {"hibp-api-key": self._api_key, "User-Agent": "Splunk SOAR Have I Been Pwned"}
 
         if not truncate:
             full_url = full_url + "?truncateResponse=false"
@@ -55,6 +55,9 @@ class HaveIBeenPwnedConnector(BaseConnector):
             )
         except:
             return phantom.APP_ERROR, HAVEIBEENPWNED_REST_CALL_FAILURE
+
+        if endpoint == HAVEIBEENPWNED_API_ENDPOINT_SUBSCRIPTION_STATUS and response.status_code != requests.codes.ok:
+            return phantom.APP_ERROR, f"Subscription status check failed (HTTP {response.status_code})"
 
         if response.status_code in HAVEIBEENPWNED_BAD_RESPONSE_CODES:
             if response.status_code == HAVEIBEENPWNED_STATUS_CODE_NO_DATA:
@@ -73,13 +76,11 @@ class HaveIBeenPwnedConnector(BaseConnector):
 
         self.save_progress("Connecting to the Have I Been Pwned server")
 
-        endpoint = HAVEIBEENPWNED_API_ENDPOINT_LOOKUP_EMAIL.format(email=TEST_CONNECTIVITY_EMAIL)
-
-        ret_val, response = self._make_rest_call(endpoint, truncate=True)
+        ret_val, response = self._make_rest_call(HAVEIBEENPWNED_API_ENDPOINT_SUBSCRIPTION_STATUS, truncate=True)
 
         if phantom.is_fail(ret_val):
             self.save_progress(f"Test Connectivity Failed. Error: {response}")
-            return action_result.get_status()
+            return action_result.set_status(phantom.APP_ERROR, response)
 
         self.save_progress("Login to Have I Been Pwned server is successful")
         self.save_progress("Test Connectivity passed")
