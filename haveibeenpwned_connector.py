@@ -56,12 +56,20 @@ class HaveIBeenPwnedConnector(BaseConnector):
         except:
             return phantom.APP_ERROR, HAVEIBEENPWNED_REST_CALL_FAILURE
 
-        if endpoint == HAVEIBEENPWNED_API_ENDPOINT_SUBSCRIPTION_STATUS and response.status_code != requests.codes.ok:
-            return phantom.APP_ERROR, f"Subscription status check failed (HTTP {response.status_code})"
+        if (
+            endpoint == HAVEIBEENPWNED_API_ENDPOINT_SUBSCRIPTION_STATUS
+            and response.status_code != requests.codes.ok
+        ):
+            return (
+                phantom.APP_ERROR,
+                f"Subscription status check failed (HTTP {response.status_code})",
+            )
 
         if response.status_code in HAVEIBEENPWNED_BAD_RESPONSE_CODES:
             if response.status_code == HAVEIBEENPWNED_STATUS_CODE_NO_DATA:
-                return phantom.APP_SUCCESS, [{"not_found": HAVEIBEENPWNED_BAD_RESPONSE_CODES[response.status_code]}]
+                return phantom.APP_SUCCESS, [
+                    {"not_found": HAVEIBEENPWNED_BAD_RESPONSE_CODES[response.status_code]}
+                ]
             return phantom.APP_ERROR, HAVEIBEENPWNED_BAD_RESPONSE_CODES[response.status_code]
 
         try:
@@ -76,7 +84,9 @@ class HaveIBeenPwnedConnector(BaseConnector):
 
         self.save_progress("Connecting to the Have I Been Pwned server")
 
-        ret_val, response = self._make_rest_call(HAVEIBEENPWNED_API_ENDPOINT_SUBSCRIPTION_STATUS, truncate=True)
+        ret_val, response = self._make_rest_call(
+            HAVEIBEENPWNED_API_ENDPOINT_SUBSCRIPTION_STATUS, truncate=True
+        )
 
         if phantom.is_fail(ret_val):
             self.save_progress(f"Test Connectivity Failed. Error: {response}")
@@ -102,7 +112,9 @@ class HaveIBeenPwnedConnector(BaseConnector):
         ret_val, response = self._make_rest_call(endpoint, params=kwargs)
 
         if phantom.is_fail(ret_val):
-            return action_result.set_status(phantom.APP_ERROR, HAVEIBEENPWNED_REST_CALL_ERR, response)
+            return action_result.set_status(
+                phantom.APP_ERROR, HAVEIBEENPWNED_REST_CALL_ERR, response
+            )
 
         for item in response:
             action_result.add_data(item)
@@ -123,7 +135,9 @@ class HaveIBeenPwnedConnector(BaseConnector):
         ret_val, response = self._make_rest_call(endpoint, truncate=truncate)
 
         if phantom.is_fail(ret_val):
-            return action_result.set_status(phantom.APP_ERROR, HAVEIBEENPWNED_REST_CALL_ERR, response)
+            return action_result.set_status(
+                phantom.APP_ERROR, HAVEIBEENPWNED_REST_CALL_ERR, response
+            )
 
         for item in response:  # Response ends up being a list
             action_result.add_data(item)
