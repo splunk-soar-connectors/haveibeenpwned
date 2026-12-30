@@ -25,7 +25,7 @@ from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
 # THIS Connector imports
-from haveibeenpwned_consts import *
+import haveibeenpwned_consts as consts
 
 
 class HaveIBeenPwnedConnector(BaseConnector):
@@ -36,12 +36,12 @@ class HaveIBeenPwnedConnector(BaseConnector):
         config = self.get_config()
         self._python_version = int(sys.version_info[0])
 
-        self._api_key = config[HAVEIBEENPWNED_CONFIG_API_KEY]
+        self._api_key = config[consts.HAVEIBEENPWNED_CONFIG_API_KEY]
 
         return phantom.APP_SUCCESS
 
     def _make_rest_call(self, endpoint, params=None, truncate=False):
-        full_url = HAVEIBEENPWNED_API_BASE_URL + endpoint
+        full_url = consts.HAVEIBEENPWNED_API_BASE_URL + endpoint
         headers = {"hibp-api-key": self._api_key, "User-Agent": "Splunk SOAR Have I Been Pwned"}
 
         if not truncate:
@@ -54,10 +54,10 @@ class HaveIBeenPwnedConnector(BaseConnector):
                 headers=headers,
             )
         except:
-            return phantom.APP_ERROR, HAVEIBEENPWNED_REST_CALL_FAILURE
+            return phantom.APP_ERROR, consts.HAVEIBEENPWNED_REST_CALL_FAILURE
 
         if (
-            endpoint == HAVEIBEENPWNED_API_ENDPOINT_SUBSCRIPTION_STATUS
+            endpoint == consts.HAVEIBEENPWNED_API_ENDPOINT_SUBSCRIPTION_STATUS
             and response.status_code != requests.codes.ok
         ):
             return (
@@ -65,17 +65,17 @@ class HaveIBeenPwnedConnector(BaseConnector):
                 f"Subscription status check failed (HTTP {response.status_code})",
             )
 
-        if response.status_code in HAVEIBEENPWNED_BAD_RESPONSE_CODES:
-            if response.status_code == HAVEIBEENPWNED_STATUS_CODE_NO_DATA:
+        if response.status_code in consts.HAVEIBEENPWNED_BAD_RESPONSE_CODES:
+            if response.status_code == consts.HAVEIBEENPWNED_STATUS_CODE_NO_DATA:
                 return phantom.APP_SUCCESS, [
-                    {"not_found": HAVEIBEENPWNED_BAD_RESPONSE_CODES[response.status_code]}
+                    {"not_found": consts.HAVEIBEENPWNED_BAD_RESPONSE_CODES[response.status_code]}
                 ]
-            return phantom.APP_ERROR, HAVEIBEENPWNED_BAD_RESPONSE_CODES[response.status_code]
+            return phantom.APP_ERROR, consts.HAVEIBEENPWNED_BAD_RESPONSE_CODES[response.status_code]
 
         try:
             resp_json = response.json()
         except:
-            return phantom.APP_ERROR, HAVEIBEENPWNED_REST_CALL_JSON_FAILURE
+            return phantom.APP_ERROR, consts.HAVEIBEENPWNED_REST_CALL_JSON_FAILURE
 
         return phantom.APP_SUCCESS, resp_json
 
@@ -85,7 +85,7 @@ class HaveIBeenPwnedConnector(BaseConnector):
         self.save_progress("Connecting to the Have I Been Pwned server")
 
         ret_val, response = self._make_rest_call(
-            HAVEIBEENPWNED_API_ENDPOINT_SUBSCRIPTION_STATUS, truncate=True
+            consts.HAVEIBEENPWNED_API_ENDPOINT_SUBSCRIPTION_STATUS, truncate=True
         )
 
         if phantom.is_fail(ret_val):
@@ -99,64 +99,70 @@ class HaveIBeenPwnedConnector(BaseConnector):
     def _lookup_domain(self, params):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(params)))
-        domain = params[HAVEIBEENPWNED_ACTION_PARAM_DOMAIN]
+        domain = params[consts.HAVEIBEENPWNED_ACTION_PARAM_DOMAIN]
         if phantom.is_url(domain):
             domain = phantom.get_host_from_url(domain).replace("www.", "")
 
         if "www." in domain:
             domain = domain.replace("www.", "")
 
-        endpoint = HAVEIBEENPWNED_API_ENDPOINT_LOOKUP_DOMAIN
-        kwargs = {HAVEIBEENPWEND_PARAM_DOMAIN_KEY: domain}
+        endpoint = consts.HAVEIBEENPWNED_API_ENDPOINT_LOOKUP_DOMAIN
+        kwargs = {consts.HAVEIBEENPWEND_PARAM_DOMAIN_KEY: domain}
         self.debug_print("Make REST Call")
         ret_val, response = self._make_rest_call(endpoint, params=kwargs)
 
         if phantom.is_fail(ret_val):
             return action_result.set_status(
-                phantom.APP_ERROR, HAVEIBEENPWNED_REST_CALL_ERR, response
+                phantom.APP_ERROR, consts.HAVEIBEENPWNED_REST_CALL_ERR, response
             )
 
         for item in response:
             action_result.add_data(item)
 
-        action_result.set_summary({HAVEIBEENPWNED_TOTAL_BREACHES: len(response)})
+        action_result.set_summary({consts.HAVEIBEENPWNED_TOTAL_BREACHES: len(response)})
 
-        return action_result.set_status(phantom.APP_SUCCESS, HAVEIBEENPWNED_LOOKUP_DOMAIN_SUCCESS)
+        return action_result.set_status(
+            phantom.APP_SUCCESS, consts.HAVEIBEENPWNED_LOOKUP_DOMAIN_SUCCESS
+        )
 
     def _lookup_email(self, params):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(params)))
 
-        email = params[HAVEIBEENPWNED_ACTION_PARAM_EMAIL]
-        truncate = params.get(HAVEIBEENPWNED_ACTION_PARAM_TRUNCATE, "False") == "True"
-        endpoint = HAVEIBEENPWNED_API_ENDPOINT_LOOKUP_EMAIL.format(email=quote(email, safe=""))
+        email = params[consts.HAVEIBEENPWNED_ACTION_PARAM_EMAIL]
+        truncate = params.get(consts.HAVEIBEENPWNED_ACTION_PARAM_TRUNCATE, "False") == "True"
+        endpoint = consts.HAVEIBEENPWNED_API_ENDPOINT_LOOKUP_EMAIL.format(
+            email=quote(email, safe="")
+        )
 
         self.debug_print("Make REST Call")
         ret_val, response = self._make_rest_call(endpoint, truncate=truncate)
 
         if phantom.is_fail(ret_val):
             return action_result.set_status(
-                phantom.APP_ERROR, HAVEIBEENPWNED_REST_CALL_ERR, response
+                phantom.APP_ERROR, consts.HAVEIBEENPWNED_REST_CALL_ERR, response
             )
 
         for item in response:  # Response ends up being a list
             action_result.add_data(item)
 
         if "not_found" in response[0]:
-            action_result.set_summary({HAVEIBEENPWNED_TOTAL_BREACHES: 0})
+            action_result.set_summary({consts.HAVEIBEENPWNED_TOTAL_BREACHES: 0})
         else:
-            action_result.set_summary({HAVEIBEENPWNED_TOTAL_BREACHES: len(response)})
+            action_result.set_summary({consts.HAVEIBEENPWNED_TOTAL_BREACHES: len(response)})
 
-        return action_result.set_status(phantom.APP_SUCCESS, HAVEIBEENPWNED_LOOKUP_EMAIL_SUCCESS)
+        return action_result.set_status(
+            phantom.APP_SUCCESS, consts.HAVEIBEENPWNED_LOOKUP_EMAIL_SUCCESS
+        )
 
     def handle_action(self, params):
         action = self.get_action_identifier()
         ret_val = phantom.APP_SUCCESS
-        if action == ACTION_ID_LOOKUP_DOMAIN:
+        if action == consts.ACTION_ID_LOOKUP_DOMAIN:
             ret_val = self._lookup_domain(params)
-        elif action == ACTION_ID_LOOKUP_EMAIL:
+        elif action == consts.ACTION_ID_LOOKUP_EMAIL:
             ret_val = self._lookup_email(params)
-        elif action == ACTION_ID_TEST_CONNECTIVITY:
+        elif action == consts.ACTION_ID_TEST_CONNECTIVITY:
             ret_val = self._handle_test_connectivity(params)
 
         return ret_val
