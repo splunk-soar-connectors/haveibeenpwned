@@ -4,7 +4,7 @@ Publisher: Splunk <br>
 Connector Version: 2.1.7 <br>
 Product Vendor: Troy Hunt <br>
 Product Name: Have I Been Pwned <br>
-Minimum Product Version: 5.1.0
+Minimum Product Version: 7.0.0
 
 Queries Have I Been Pwned for data breach information with investigative actions
 

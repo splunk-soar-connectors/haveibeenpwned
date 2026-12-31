@@ -11,12 +11,12 @@
     "product_version_regex": ".*",
     "logo": "logo_haveibeenpwned.svg",
     "logo_dark": "logo_haveibeenpwned_dark.svg",
-    "min_phantom_version": "5.1.0",
+    "min_phantom_version": "7.0.0",
     "publisher": "Splunk",
     "package_name": "phantom_haveibeenpwned",
     "fips_compliant": true,
     "license": "Copyright (c) 2016-2026 Splunk Inc.",
-    "python_version": "3.9, 3.13",
+    "python_version": "3.13",
     "latest_tested_versions": [
         "API v3 2020-05-22"
     ],
@@ -391,9 +391,6 @@
                 "input_file": "wheels/py36/simplejson-3.17.2-cp36-cp36m-manylinux2010_x86_64.manylinux_2_5_x86_64.manylinux1_x86_64.manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
             }
         ]
-    },
-    "pip39_dependencies": {
-        "wheel": []
     },
     "pip313_dependencies": {
         "wheel": []
