@@ -53,7 +53,7 @@ class HaveIBeenPwnedConnector(BaseConnector):
                 params=params,  # nosemgrep: python.requests.best-practice.use-timeout.use-timeout
                 headers=headers,
             )
-        except:
+        except BaseException:
             return phantom.APP_ERROR, consts.HAVEIBEENPWNED_REST_CALL_FAILURE
 
         if (
@@ -74,7 +74,7 @@ class HaveIBeenPwnedConnector(BaseConnector):
 
         try:
             resp_json = response.json()
-        except:
+        except BaseException:
             return phantom.APP_ERROR, consts.HAVEIBEENPWNED_REST_CALL_JSON_FAILURE
 
         return phantom.APP_SUCCESS, resp_json
